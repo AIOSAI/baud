@@ -58,6 +58,7 @@ and every change that lands adds its line there in the same sitting.
 
 ### Fixed
 
+- **Desktop: copy and paste in the terminal.** `Ctrl+Shift+C` copies the selection, `Ctrl+Shift+V` pastes the clipboard into the pty (bracketed when the program asked), a selection copies on mouse release, and `Shift`+drag selects past tmux and Claude Code's mouse tracking; `Ctrl+C` stays the interrupt. OSC 52 clipboard writes from a room (tmux copy-mode, Claude Code) reach the system clipboard through `@xterm/addon-clipboard`; an OSC 52 read is answered empty. See `docs/desktop/rooms.md`.
 - **Links in the chat open.** An http(s) link in a chat message, an agent's markdown link or a bare URL in any line, opens in a new browser tab: from the extension's side panel through `chrome.tabs.create`, from the phone chat (and the phone face in the desktop window) through the host's `openExternal`. No other scheme is followed, and the panel itself never navigates. See `docs/extension.md`, `docs/phone/chat.md`.
 - **`▸ resume ⚡` is offered on Claude cards only.** Reclaim stops Claude processes only, so on a dispatched Codex or OpenCode card the door started a second agent beside the live dispatch; those cards offer `▸ fresh` alone.
 - **A card's provider prefers the interactive agent.** With a headless dispatch and an interactive session in one branch, the interactive one names the CLI, so the chips and switch legs match the room. The desktop's room spelling also reads the roster, so a room opened in another project gets its own CLI's commands.
