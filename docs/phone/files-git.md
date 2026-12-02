@@ -86,7 +86,7 @@ arrow so a card that navigates away never looks like one that opens a sheet. The
 exist at **repo grain only** — a remote belongs to the repository, so the
 branch-grain door the card's tile opens neither shows them nor asks for them —
 and they ride @api's `/v1/git-remote`. The host stays in the displayed address:
-`AIOSAI/AIPass` would look identical whether the remote points at GitHub or at a
+`AIOSAI/aipass-playground` would look identical whether the remote points at GitHub or at a
 box in somebody's basement. A remote with no browsable form (a directory on
 this disk) answers `web: null`, and the screen shows the remote and says there
 is no page to open, rather than drawing a link to nowhere; no remote at all is

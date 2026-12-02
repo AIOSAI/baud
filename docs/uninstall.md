@@ -2,7 +2,7 @@
 
 Everything `install.sh` and `aipass install` put on the machine, and how to take it off. `<home>` is your AIPass folder, which the installer named in its last lines (default `~/AIPass`). If an install stops partway, the installer prints this same list with your own paths filled in.
 
-1. Remove the aipass CLI: `pipx uninstall aipass`, or `uv tool uninstall aipass` if uv installed it.
+1. Remove the aipass CLI: `pipx uninstall aipass-playground`, or `uv tool uninstall aipass-playground` if uv installed it. An install from before the package was renamed is `aipass` in both commands.
 2. Remove the AIPass home: `rm -rf <home>`.
 3. Remove the phone face and baud-cli: `rm -rf ~/.aipass/baud`.
 4. Remove the global command links: `sudo rm /usr/local/bin/aipass /usr/local/bin/drone`.

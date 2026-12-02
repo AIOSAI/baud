@@ -192,7 +192,7 @@ print_plan() {
         if [ -n "${AIPASS_SOURCE:-}" ]; then
             say "  the aipass CLI from $AIPASS_SOURCE (uv or pipx; a clone of its committed HEAD — the sandbox)"
         else
-            say "  the aipass CLI $AIPASS_VERSION (uv or pipx, from PyPI)"
+            say "  the aipass CLI, package aipass-playground $AIPASS_VERSION (uv or pipx, from PyPI)"
         fi
     fi
     say "  AIPass and the BAUD phone face into $HOME_DIR"
@@ -255,7 +255,7 @@ install_missing() {
 install_aipass_cli() {
     if have aipass; then
         say "aipass is already installed ($(aipass --version 2>/dev/null || say unknown version)); leaving it as it is."
-        say "  this release was built with aipass $AIPASS_VERSION"
+        say "  this release was built with aipass-playground $AIPASS_VERSION (the package once named aipass)"
         return 0
     fi
     if [ -n "${AIPASS_SOURCE:-}" ]; then
@@ -270,11 +270,11 @@ install_aipass_cli() {
             uv tool install "$src_clone" || fail "uv could not install aipass from $AIPASS_SOURCE; stopping here, and what was already installed stays"
         fi
     elif have pipx; then
-        say "Installing aipass $AIPASS_VERSION with pipx"
-        pipx install "aipass==$AIPASS_VERSION" || fail "pipx could not install aipass $AIPASS_VERSION; stopping here, and what was already installed stays"
+        say "Installing aipass-playground $AIPASS_VERSION with pipx"
+        pipx install "aipass-playground==$AIPASS_VERSION" || fail "pipx could not install aipass-playground $AIPASS_VERSION; stopping here, and what was already installed stays"
     else
-        say "Installing aipass $AIPASS_VERSION with uv"
-        uv tool install "aipass==$AIPASS_VERSION" || fail "uv could not install aipass $AIPASS_VERSION; stopping here, and what was already installed stays"
+        say "Installing aipass-playground $AIPASS_VERSION with uv"
+        uv tool install "aipass-playground==$AIPASS_VERSION" || fail "uv could not install aipass-playground $AIPASS_VERSION; stopping here, and what was already installed stays"
     fi
     have aipass || fail "aipass installed but is not on PATH"
     INSTALLED_CLI=1
@@ -283,10 +283,10 @@ install_aipass_cli() {
 print_undo() {
     say ""
     say "To undo:"
-    if have pipx && pipx list --short 2>/dev/null | grep -q '^aipass '; then
-        say "  pipx uninstall aipass"
+    if have pipx && pipx list --short 2>/dev/null | grep -q '^aipass-playground '; then
+        say "  pipx uninstall aipass-playground"
     else
-        say "  uv tool uninstall aipass"
+        say "  uv tool uninstall aipass-playground"
     fi
     say "  rm -rf \"$HOME_DIR\"           # the AIPass home"
     say "  rm -rf \"$HOME/.aipass/baud\"  # the phone face and baud-cli"
