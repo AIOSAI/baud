@@ -1,6 +1,6 @@
 {
-  "aipass_version": "2.8.39",
-  "stamped_at": "2026-11-20T20:11:36.342452+00:00",
+  "aipass_version": "0.1.0",
+  "stamped_at": "2026-12-02T16:47:05.472385+00:00",
   "agents_md_managed": true,
   "files": {
     ".agents/skills/prep/SKILL.md": "387c4a9f35e5b6202efd551d7655fab08e9313c6db604f1559d387aadd5591d7",
@@ -16,6 +16,7 @@
     ".opencode/commands/codex.md": "8f9a96ab14d6d3ba8c85d73622c56bdae5e1f25292d02ca70cef7fd3cc8a67be",
     ".opencode/commands/compass.md": "be308b8536f661f6d683a217c1c1aabab8b3d7c7be25ea2dc78abd33c31cec84",
     ".opencode/commands/memo.md": "42eff6a727b5d3053d9df6ac873612f5516a2cea9ade4cdec1628246545658a6",
-    ".opencode/commands/prep.md": "0850b8c6943512cf5fa40a2f9849b299fd0a61aee69da71c62d305a6005e5b51"
+    ".opencode/commands/prep.md": "0850b8c6943512cf5fa40a2f9849b299fd0a61aee69da71c62d305a6005e5b51",
+    "AGENTS.md": "8eddcf9bc260bc3ed762ea47a02111cec579c16b6a6a03d9500f12e6bc387c91"
   }
 }
