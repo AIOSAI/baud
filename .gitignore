@@ -81,3 +81,7 @@ PPLAN-*
 .claude/worktrees/
 .aipass/.backup/
 *.aipass-new
+
+# Added by aipass init update 2026-12-02
+NPLAN-*
+CPLAN-*

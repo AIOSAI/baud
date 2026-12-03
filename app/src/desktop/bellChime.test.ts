@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { chime } from "./Bell";
 import type { WebglAddon } from "@xterm/addon-webgl";
 
-import { paintWithWebgl } from "./Terminal";
+import { clipboardKey, paintWithWebgl } from "./Terminal";
 
 /** Desktop hardware edges: the bell's audio context sleeps between chimes (Bell.tsx); the terminal's
  *  WebGL renderer fails out loud, never to the DOM renderer (Terminal.tsx). */
@@ -100,5 +100,65 @@ describe("the terminal's WebGL paint", () => {
     expect(reasons).toEqual([]);
     lose();
     expect(reasons).toEqual(["the terminal's WebGL context was lost (GPU reset or suspend)"]);
+  });
+});
+
+describe("the terminal's clipboard keys", () => {
+  const key = (code: string, init: KeyboardEventInit = {}, type = "keydown") =>
+    new KeyboardEvent(type, { code, ctrlKey: true, shiftKey: true, cancelable: true, ...init });
+  const rig = (selection = "") => {
+    const log: string[] = [];
+    const term = {
+      hasSelection: () => selection !== "",
+      getSelection: () => selection,
+      paste: (text: string) => void log.push(`paste:${text}`),
+    };
+    const clipboard = {
+      writeText: async (text: string) => void log.push(`write:${text}`),
+      readText: async () => "from clipboard",
+    };
+    return { log, term, clipboard };
+  };
+
+  it("Ctrl+Shift+C copies the selection and takes the key", async () => {
+    const { log, term, clipboard } = rig("picked");
+    const event = key("KeyC");
+    expect(clipboardKey(event, term, clipboard, () => {})).toBe(false);
+    expect(event.defaultPrevented).toBe(true);
+    await Promise.resolve();
+    expect(log).toEqual(["write:picked"]);
+  });
+
+  it("Ctrl+Shift+V pastes the clipboard through the terminal", async () => {
+    const { log, term, clipboard } = rig();
+    expect(clipboardKey(key("KeyV"), term, clipboard, () => {})).toBe(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(log).toEqual(["paste:from clipboard"]);
+  });
+
+  it("leaves plain Ctrl+C to the pty as the interrupt", () => {
+    const { log, term, clipboard } = rig("picked");
+    const event = key("KeyC", { shiftKey: false });
+    expect(clipboardKey(event, term, clipboard, () => {})).toBe(true);
+    expect(event.defaultPrevented).toBe(false);
+    expect(log).toEqual([]);
+  });
+
+  it("swallows the keyup of a taken chord without a second paste", async () => {
+    const { log, term, clipboard } = rig();
+    expect(clipboardKey(key("KeyV", {}, "keyup"), term, clipboard, () => {})).toBe(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(log).toEqual([]);
+  });
+
+  it("reports a clipboard the webview refuses", async () => {
+    const { term } = rig();
+    const reasons: string[] = [];
+    const refusing = { writeText: async () => {}, readText: async () => { throw new Error("NotAllowedError"); } };
+    clipboardKey(key("KeyV"), term, refusing, (r) => reasons.push(r));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reasons).toEqual(["paste: NotAllowedError"]);
   });
 });

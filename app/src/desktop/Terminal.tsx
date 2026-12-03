@@ -17,6 +17,7 @@ import {
   resolvePaths,
   roomKill,
 } from "../host";
+import { ClipboardAddon, type IClipboardProvider } from "@xterm/addon-clipboard";
 import { FitAddon } from "@xterm/addon-fit";
 import { WebLinksAddon } from "@xterm/addon-web-links";
 import { WebglAddon } from "@xterm/addon-webgl";
@@ -170,6 +171,38 @@ export function paintWithWebgl(
 }
 
 /**
+ * Ctrl+Shift+C copies the selection, Ctrl+Shift+V pastes into the pty; plain Ctrl+C stays the interrupt.
+ * An xterm custom key handler: false means the key was taken.
+ */
+export function clipboardKey(
+  event: KeyboardEvent,
+  term: Pick<XTerm, "hasSelection" | "getSelection" | "paste">,
+  clipboard: Pick<Clipboard, "readText" | "writeText">,
+  fail: (reason: string) => void,
+): boolean {
+  if (!event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey) return true;
+  if (event.code !== "KeyC" && event.code !== "KeyV") return true;
+  // Else WebKit runs its own paste into xterm's textarea too, and the text lands twice.
+  event.preventDefault();
+  if (event.type !== "keydown") return false;
+  if (event.code === "KeyC") {
+    if (term.hasSelection()) {
+      void clipboard.writeText(term.getSelection()).catch((err) => fail(`copy: ${describe(err)}`));
+    }
+  } else {
+    // paste() wraps the text in bracketed-paste marks when the app asked for them.
+    void clipboard.readText().then((text) => term.paste(text)).catch((err) => fail(`paste: ${describe(err)}`));
+  }
+  return false;
+}
+
+/** OSC 52 from the room writes the clipboard; a query is answered empty, so a program in the room never reads it. */
+export const writeOnlyClipboard: IClipboardProvider = {
+  readText: () => "",
+  writeText: (selection, text) => (selection === "c" ? navigator.clipboard.writeText(text) : undefined),
+};
+
+/**
  * The operator's shell: one PTY with the user's privileges; every byte comes from a keystroke or a click.
  * Reference: docs/desktop/rooms.md
  */
@@ -309,6 +342,15 @@ const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Terminal(
 
     const fit = new FitAddon();
     term.loadAddon(fit);
+    term.loadAddon(new ClipboardAddon(undefined, writeOnlyClipboard));
+
+    const clipFail = (reason: string) => void pageLog(`terminal: ${reason}`).catch(() => {});
+    term.attachCustomKeyEventHandler((event) => clipboardKey(event, term, navigator.clipboard, clipFail));
+    // Copy on select, as Claude Code documents it. A plain drag in a mouse-mode room is tmux's; Shift+drag is xterm's.
+    const copySelection = () => {
+      if (term.hasSelection()) void navigator.clipboard.writeText(term.getSelection()).catch((err) => clipFail(`copy: ${describe(err)}`));
+    };
+    host.addEventListener("mouseup", copySelection);
 
     // Ctrl-chord only: plain clicks belong to tmux's mouse mode.
     term.loadAddon(
@@ -373,6 +415,7 @@ const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Terminal(
     if (!paintWithWebgl(term, failPaint)) {
       return () => {
         disposed = true;
+        host.removeEventListener("mouseup", copySelection);
         term.dispose();
       };
     }
@@ -472,6 +515,7 @@ const Terminal = forwardRef<TerminalHandle, TerminalProps>(function Terminal(
       termRef.current = null;
       window.cancelAnimationFrame(frame);
       observer.disconnect();
+      host.removeEventListener("mouseup", copySelection);
       fileLinks.dispose();
       keystrokes.dispose();
       if (sessionId) void ptyKill(sessionId).catch(() => {});

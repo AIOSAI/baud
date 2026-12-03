@@ -154,9 +154,11 @@ jobs:
           aipass_version=$(tr -d ' \n' < AIPASS_VERSION)
           case "$aipass_version" in
             ''|*[!0-9.]*) echo "AIPASS_VERSION is not a bare version: '$aipass_version'"; exit 1 ;;
+            # aipass-playground 0.0.1 is an empty name-holding upload, never a pin.
+            0.0.1) echo "AIPASS_VERSION 0.0.1 is the empty placeholder upload"; exit 1 ;;
           esac
-          curl -fsS -o /dev/null "https://pypi.org/pypi/aipass/${aipass_version}/json" \
-            || { echo "aipass ${aipass_version} is not published on PyPI"; exit 1; }
+          curl -fsS -o /dev/null "https://pypi.org/pypi/aipass-playground/${aipass_version}/json" \
+            || { echo "aipass-playground ${aipass_version} is not published on PyPI"; exit 1; }
           grep -qx 'BAUD_TAG="@BAUD_TAG@"' install.sh
           grep -qx 'AIPASS_VERSION="@AIPASS_VERSION@"' install.sh
           mkdir -p stage

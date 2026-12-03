@@ -97,6 +97,18 @@ stderr, which a desktop launch sends to the user journal. A click on the curtain
 opens a new terminal with a fresh context. The monitor and inquiry panes keep
 the DOM renderer: each WebGL terminal holds its own context and atlas.
 
+**Copy and paste.** `Ctrl+Shift+C` copies the terminal's selection and
+`Ctrl+Shift+V` pastes the clipboard into the pty, wrapped in bracketed-paste
+marks when the program asked for them; plain `Ctrl+C` stays the interrupt. A
+selection is copied the moment the mouse is released. A room runs tmux with
+`mouse on` and Claude Code tracks the mouse, so a plain drag goes to them, not
+to the terminal: `Shift`+drag bypasses mouse tracking and selects in xterm
+itself. A program's OSC 52 clipboard write (tmux copy-mode, Claude Code's
+copy) reaches the system clipboard through `@xterm/addon-clipboard`; an OSC 52
+read is answered empty, so nothing in a room can read the clipboard. A refused
+clipboard call writes `baud: terminal: copy: <reason>` or `paste: <reason>`
+through `page_log`.
+
 **Slash-command chips.** When the tmux session this terminal is attached to
 holds a live interactive claude, `/memo`, `/prep` and `/compact` appear beside
 the corner buttons. One click types the command, waits 150ms for the slash

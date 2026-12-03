@@ -154,7 +154,7 @@ headless and checks its `ldd`; after touching the `gui` gate, run
 | `src/baud/baud/FPLAN-*.md` | Open plans. Closed ones are listed in `CLOSED_PLANS.local.json`. |
 | `README.md` (root) | **The stranger's page:** what BAUD is, what it needs, the one-line install. The operator's documentation now lives under `docs/`. |
 | `install.sh` (root) | The front door, unstamped in the repo; `release.yml` stamps and ships it. |
-| `AIPASS_VERSION` (root) | The pair's pin: the aipass version this release installs. |
+| `AIPASS_VERSION` (root) | The pair's pin: the `aipass-playground` version this release installs. |
 | `CONTRIBUTING.md` | How to contribute: fork, branch off `dev`, PR against `dev`, and the checks CI runs. |
 | `CHANGELOG.md` | Keep a Changelog shape: what each release changed, and the Unreleased lines waiting for the next. Every row that lands adds its line. |
 | `SECURITY.md` | The security model (your machine, your tailnet, per-device tokens, what a token reaches) and how to report. Dated; it moves after the scheduled security session. |
